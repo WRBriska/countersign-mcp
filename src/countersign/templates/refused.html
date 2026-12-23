@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Not available{% endblock %}
+{% block body %}
+<h1>This link is not available to you</h1>
+<p>It may be wrong or expired, or it was made for someone else. You are signed in as {{ caller.name }}.</p>
+<p>If someone sent you this link, do not try to approve it for them.</p>
+<form method="post" action="/auth/sign-out"><button>Sign in as someone else</button></form>
+{% endblock %}

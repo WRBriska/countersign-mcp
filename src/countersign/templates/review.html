@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Review refund{% endblock %}
+{% block body %}
+{% if p.status == "awaiting_approval" %}<h1>Approve this refund?</h1>
+{% elif p.status == "approved" %}<h1>Approved. Go back to your assistant and continue.</h1>
+{% elif p.status == "succeeded" %}<h1>Refund issued (simulated)</h1>
+{% else %}<h1>This proposal was {{ p.status }}. Nothing was refunded.</h1>{% endif %}
+<div class="amount">{{ p.amount }}</div>
+<dl>
+  <dt>Order</dt><dd>{{ p.order }}</dd>
+  <dt>Payment</dt><dd>{{ p.payment_id }}</dd>
+  <dt>Reason</dt><dd>{{ p.reason }}</dd>
+  <dt>Policy</dt><dd>{{ p.clause }}</dd>
+  <dt>Requested by</dt><dd>{{ p.owner.name }}, through an AI assistant</dd>
+  {% if p.receipt %}<dt>Receipt</dt><dd><code>{{ p.receipt }}</code></dd>{% endif %}
+</dl>
+{% if p.status == "awaiting_approval" %}
+<form method="post" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="digest" value="{{ p.digest }}">
+  <button class="go" name="decision" value="approve">Approve refund</button>
+  <button name="decision" value="reject">Reject</button>
+</form>
+{% endif %}
+<p class="note">Signed in as {{ caller.name }}. Synthetic data, no real money moves.</p>
+{% endblock %}

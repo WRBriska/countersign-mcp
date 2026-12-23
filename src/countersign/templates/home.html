@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Countersign</h1>
+<p>An MCP server for payment operations. The agent proposes, policy decides, a person countersigns.</p>
+<p>Connect Claude Code:</p>
+<pre>claude mcp add --transport http countersign {{ mcp_url }}</pre>
+<p>Or add <code>{{ mcp_url }}</code> as a custom connector in Claude. Then ask: “Execute proposal prop_demo_1.”</p>
+<p class="note">Early technical preview. Synthetic data, no real money moves.</p>
+{% endblock %}
