@@ -152,7 +152,7 @@ def create_app(
             Route("/.well-known/oauth-authorization-server", show_metadata),
             Route("/.well-known/openid-configuration", show_metadata),
             Route("/jwks.json", show_keys),
-            Route("/healthz", health),
+            Route("/health", health),
             Route("/login", show_login, methods=["GET"]),
             Route("/login", do_login, methods=["POST"]),
             Route(AUTHORIZATION_PATH, authorize, methods=["GET"]),

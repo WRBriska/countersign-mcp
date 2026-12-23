@@ -163,7 +163,7 @@ def web_routes(
 
     return [
         Route("/", home),
-        Route("/healthz", health),
+        Route("/health", health),
         Route("/approvals/{ref}", review, methods=["GET"]),
         Route("/approvals/{ref}", decide, methods=["POST"]),
         Route("/auth/callback", callback),
