@@ -59,4 +59,4 @@ gcloud run deploy countersign-idp --image "$IMAGE" --region $REGION --allow-unau
 1. In Claude, add `$SERVER/mcp` as a custom connector and sign in as Dana.
 2. Ask it to "execute proposal prop_demo_1" and approve in the browser.
 3. Repeat in Claude Code.
-4. Leave both services idle until they stop, then time the first request. Claude waits only 1 to 2 seconds for `server/discover` before it falls back to an older protocol. If the first answer is slower than that, keep one instance warm with `--min-instances 1` (this costs money all month) or choose another host.
+4. Leave both services idle until they stop, then time the first request. Claude waits only 1 to 2 seconds for `server/discover` before it falls back to an older protocol. In CI, the server alone takes about 2.1 seconds on one CPU, before any time Cloud Run adds, so expect to miss that. If you do, keep one instance warm with `--min-instances 1` (this costs money all month) or choose another host.
