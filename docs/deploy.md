@@ -42,7 +42,7 @@ gcloud builds submit --tag "$IMAGE"
 
 gcloud run deploy countersign --image "$IMAGE" --region $REGION --allow-unauthenticated \
   --service-account "countersign@$PROJECT.iam.gserviceaccount.com" \
-  --max-instances 1 --memory 512Mi --cpu-boost --env-vars-file .deploy/server.yaml \
+  --min 1 --max-instances 1 --memory 512Mi --cpu-boost --env-vars-file .deploy/server.yaml \
   --set-secrets COUNTERSIGN_SECRET=countersign-secret:1
 
 gcloud run deploy countersign-idp --image "$IMAGE" --region $REGION --allow-unauthenticated \
@@ -59,4 +59,20 @@ gcloud run deploy countersign-idp --image "$IMAGE" --region $REGION --allow-unau
 1. In Claude, add `$SERVER/mcp` as a custom connector and sign in as Dana.
 2. Ask it to "execute proposal prop_demo_1" and approve in the browser.
 3. Repeat in Claude Code.
-4. Leave both services idle until they stop, then time the first request. Claude waits only 1 to 2 seconds for `server/discover` before it falls back to an older protocol. In CI, the server alone takes about 2.1 seconds on one CPU, before any time Cloud Run adds, so expect to miss that. If you do, keep one instance warm with `--min-instances 1` (this costs money all month) or choose another host.
+4. Time the first request after the server has been quiet for an hour. It should answer well within the 1 to 2 seconds Claude allows for `server/discover`.
+
+## Cost
+
+One server instance is always running, because a cold start takes about 2.1 seconds on one CPU before any time Cloud Run adds. That is too slow for Claude, which would fall back to an older protocol where approval links are unreliable.
+
+At the idle rate for `us-central1` in December 2026, 1 vCPU and 512 MiB cost about **$10 a month** before any free allowance. Time spent handling requests is billed at a higher rate, after the free allowance. Image storage and builds are billed separately. Check [current prices](https://cloud.google.com/run/pricing), and set a budget alert under Billing. An alert tells you about spending but does not stop it.
+
+The sign-in service still shuts down when idle, since Claude allows 10 seconds for sign-in calls. When it does, it forgets refresh tokens, so people have to sign in again once their one-hour access token runs out.
+
+Google can restart a warm instance at any time, which clears pending approvals until milestone 3.
+
+To stop paying for the warm instance:
+
+```bash
+gcloud run services update countersign --region $REGION --min 0
+```

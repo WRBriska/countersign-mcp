@@ -267,7 +267,7 @@ Approval is tied to a hash of the payment, amount, currency, reason and policy v
 
 If the call times out, the state is `unknown`, **never** `failed`. A reconciler asks the provider what happened before anything is retried. The provider's key alone is not enough: Stripe v1 may drop keys after 24 hours and would then treat a repeat as new [S12]. Our own record is the lasting guard.
 
-In v1 the reconciler runs when a proposal is next read and from a scheduled job, because a scale-to-zero host has no permanent background worker.
+In v1 the reconciler runs when a proposal is next read and from a scheduled job, because Cloud Run gives an idle instance almost no CPU for background work.
 
 ### Dispute responses
 
@@ -399,7 +399,8 @@ This also means the isolation shown to visitors is the same isolation protecting
 
 | Part | Choice | Free allowance |
 |---|---|---|
-| App and `demo-idp` | Google Cloud Run, scaling to zero | 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month [S16] |
+| App | Google Cloud Run, one instance always running, about $10 a month [S16] | Requests share the allowance below |
+| `demo-idp` | Google Cloud Run, scaling to zero | 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month [S16] |
 | Database | Neon Free | 1 GB storage, and 100 compute-unit hours a month per project. Sleeps after 5 minutes idle. [S17] |
 
 Neon suspends the project until the next billing period if compute or egress runs out, so the demo could go dark in a busy month. Cloud Run bills past its free allowance, so set a low maximum instance count and a budget alert. A budget alert notifies you but does not stop spending.
@@ -408,7 +409,7 @@ Neon suspends the project until the next billing period if compute or egress run
 
 - Discovery must not touch the database or load the embedding model.
 - The model is built into the image and loaded on first search.
-- Milestone 0 measures it. **Target:** 95% of cold discovery calls under 1.5 s. If that fails, keep one instance warm, which costs money, or change host.
+- **Measured in milestone 0:** 2.1 s in the container on one CPU, before host overhead. That misses the 1.5 s target, so the app keeps one instance warm. `demo-idp` does not need to, because Claude allows 10 s for sign-in calls.
 
 ## 12. Repository
 
@@ -469,7 +470,7 @@ Each milestone ends with something that works and can be shown.
 Each has a default so work can start.
 
 1. **Name.** "Countersign" says what it does and `countersign-mcp` is free on PyPI. It is not unique on GitHub: another user has a `countersign-mcp` repo, and one project called Countersign is an approval panel for coding agents. `payops-mcp` is also free on PyPI and used by at least two GitHub repos. Pick something more distinctive if being found by search matters.
-2. **Hosting account.** Cloud Run needs a Google Cloud account with billing enabled. The alternative is a small always-on machine for a few dollars a month, which also removes the cold-start risk.
+2. **Hosting account.** Decided: Cloud Run with one warm instance. It needs a Google Cloud account with billing enabled.
 3. **Real provider in v1?** Default: simulator only. It can create failures on demand, and strangers never touch a real Stripe account. The cost is that the repo shows no real provider integration until M5.
 4. **Licence.** Default: MIT.
 
