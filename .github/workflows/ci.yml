@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy
+      - run: uv run --no-sync pytest -n auto
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t countersign .
+      - name: Both services start and answer
+        run: |
+          docker run -d --name server -p 8080:8080 countersign
+          docker run -d --name idp -p 9000:9000 countersign \
+            uvicorn --factory demo_idp.app:create_app --host 0.0.0.0 --port 9000
+          for url in http://localhost:8080/ http://localhost:9000/.well-known/oauth-authorization-server; do
+            curl -fsS -o /dev/null --retry 15 --retry-delay 1 --retry-all-errors "$url"
+          done
+      - name: Measure cold start on one CPU
+        run: |
+          docker run --rm --cpus 1 -v "$PWD/scripts:/scripts:ro" countersign \
+            python /scripts/cold_start.py | tee -a "$GITHUB_STEP_SUMMARY"

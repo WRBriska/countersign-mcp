@@ -22,6 +22,10 @@ Ask Claude to "execute proposal prop_demo_1". It cannot finish until you approve
 ## Check it
 
 ```bash
-uv run pytest
+uv run pytest -n auto
 uv run ruff check . && uv run mypy
 ```
+
+Tests run both services over real HTTP. They cover the whole sign-in and approval flow, plus forged forms, stolen links, wrong tokens and attempts to make the server fetch private addresses.
+
+To put it online, see [docs/deploy.md](docs/deploy.md).
