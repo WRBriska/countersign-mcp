@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Demo sign-in{% endblock %}
+{% block body %}
+<h1>{{ client_name }} wants to connect to Countersign</h1>
+<p>{% if client_host %}The app identifies itself as <strong>{{ client_host }}</strong>. {% endif %}After you choose, you will be sent to <strong>{{ redirect_host }}</strong>.</p>
+{% if loopback %}<p class="note">That is a program on this computer. Continue only if you just started this sign-in yourself.</p>{% endif %}
+<p>Pick who to be. This is a demo, so there is no password.</p>
+<form method="post" action="/login">
+  <input type="hidden" name="ticket" value="{{ ticket }}">
+  {% for p in personas %}
+  <button class="wide" name="persona" value="{{ p.subject }}">{{ p.name }}, {{ p.role }} at {{ p.tenant_name }}</button>
+  {% endfor %}
+</form>
+<p class="note">Every company, person and payment here is made up.</p>
+{% endblock %}
